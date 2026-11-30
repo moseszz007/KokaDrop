@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="app_name">KokaDrop</string>
+	<string name="channel_service">KokaDrop: приём файлов</string>
+	<string name="channel_service_desc">Постоянное уведомление о работе приёма файлов</string>
+	<string name="channel_incoming">KokaDrop: входящие передачи</string>
+	<string name="channel_incoming_desc">Запросы на приём файлов от других устройств</string>
+</resources>
