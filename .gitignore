@@ -10,5 +10,6 @@ dist/
 *.keystore
 *.jks
 *.log
+*.log.err
 .DS_Store
 Thumbs.db

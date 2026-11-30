@@ -7,12 +7,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import io.github.moseszz007.kokadrop.desktop.platform.KokaIcon
 import io.github.moseszz007.kokadrop.desktop.platform.TrayController
 import io.github.moseszz007.kokadrop.desktop.platform.attachDropTarget
 import io.github.moseszz007.kokadrop.desktop.ui.KokaApp
@@ -27,6 +30,7 @@ import java.io.File
  *   --minimized   запуск сразу в трей (используется автозапуском);
  *   --send <...>  файлы из контекстного меню «Отправить» Проводника.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
 	val options = LaunchOptions.parse(args)
 	val model = AppViewModel(options)
@@ -35,7 +39,7 @@ fun main(args: Array<String>) {
 
 	application {
 		var visible by remember { mutableStateOf(!options.hidden || options.sendPaths.isNotEmpty()) }
-		val windowState = rememberWindowState(width = 440.dp, height = 720.dp)
+		val windowState = rememberWindowState(width = 460.dp, height = 760.dp)
 		val settings by model.device.settings.collectAsState()
 
 		LaunchedEffect(Unit) {
@@ -51,16 +55,23 @@ fun main(args: Array<String>) {
 			onCloseRequest = { visible = false },
 			state = windowState,
 			visible = visible,
-			title = "KokaDrop"
+			title = "KokaDrop",
+			decoration = WindowDecoration.Undecorated(),
+			transparent = true,
+			resizable = true
 		) {
-			window.minimumSize = Dimension(380, 540)
+			window.minimumSize = Dimension(430, 580)
+			window.background = java.awt.Color(0, 0, 0, 0)
+			LaunchedEffect(Unit) {
+				window.iconImage = KokaIcon.create(64)
+			}
 			LaunchedEffect(Unit) {
 				window.contentPane.attachDropTarget(
 					onHover = { model.setDragOver(it) },
 					onDrop = { files -> model.sendFiles(files) }
 				)
 			}
-			KokaApp(model)
+			KokaApp(model = model, window = window, windowState = windowState, onClose = { visible = false })
 		}
 
 		if (settings.showPuck) {
@@ -68,14 +79,14 @@ fun main(args: Array<String>) {
 				onCloseRequest = {},
 				state = rememberWindowState(
 					position = WindowPosition(Alignment.BottomEnd),
-					size = DpSize(92.dp, 92.dp)
+					size = DpSize(96.dp, 96.dp)
 				),
 				visible = true,
-				undecorated = true,
+				title = "KokaDrop",
+				decoration = WindowDecoration.Undecorated(),
 				transparent = true,
 				resizable = false,
-				alwaysOnTop = true,
-				title = "KokaDrop"
+				alwaysOnTop = true
 			) {
 				window.background = java.awt.Color(0, 0, 0, 0)
 				LaunchedEffect(Unit) {

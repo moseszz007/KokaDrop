@@ -26,8 +26,8 @@ import java.io.File
 import javax.swing.JFileChooser
 
 /**
- * Состояние Windows-приложения и связка UI с ядром.
- * Вся логика сети живёт в KokaDevice, здесь только файловая система и настройки ОС.
+ * РЎРѕСЃС‚РѕСЏРЅРёРµ Windows-РїСЂРёР»РѕР¶РµРЅРёСЏ Рё СЃРІСЏР·РєР° UI СЃ СЏРґСЂРѕРј.
+ * Р’СЃСЏ Р»РѕРіРёРєР° СЃРµС‚Рё Р¶РёРІС‘С‚ РІ KokaDevice, Р·РґРµСЃСЊ С‚РѕР»СЊРєРѕ С„Р°Р№Р»РѕРІР°СЏ СЃРёСЃС‚РµРјР° Рё РЅР°СЃС‚СЂРѕР№РєРё РћРЎ.
  */
 class AppViewModel(private val options: LaunchOptions) {
 
@@ -48,7 +48,7 @@ class AppViewModel(private val options: LaunchOptions) {
 		scope = scope
 	)
 
-	private val _dragOver = MutableStateFlow(false)
+	private val _dragOver = MutableStateFlow(DesktopTheme.isSystemDark())
 	val dragOver: StateFlow<Boolean> = _dragOver
 
 	private val _notice = MutableStateFlow<String?>(null)
@@ -58,6 +58,7 @@ class AppViewModel(private val options: LaunchOptions) {
 	val darkTheme: StateFlow<Boolean> = _darkTheme
 
 	private var noticeJob: Job? = null
+	private var dragResetJob: Job? = null
 	private var started = false
 
 	fun start() {
@@ -68,22 +69,22 @@ class AppViewModel(private val options: LaunchOptions) {
 		scope.launch {
 			device.events.collect { event ->
 				when (event) {
-					is DeviceEvent.Completed -> notify("${event.progress.peerName}: передача завершена")
+					is DeviceEvent.Completed -> notify("${event.progress.peerName}: РїРµСЂРµРґР°С‡Р° Р·Р°РІРµСЂС€РµРЅР°")
 					is DeviceEvent.Failed -> notify(event.message)
-					is DeviceEvent.PeerTrusted -> notify("Устройство «${event.name}» добавлено в доверенные")
+					is DeviceEvent.PeerTrusted -> notify("РЈСЃС‚СЂРѕР№СЃС‚РІРѕ В«${event.name}В» РґРѕР±Р°РІР»РµРЅРѕ РІ РґРѕРІРµСЂРµРЅРЅС‹Рµ")
 					is DeviceEvent.Incoming -> Unit
 				}
 			}
 		}
 		scope.launch {
 			device.peers.collect { peers ->
-				TrayController.updateTooltip("KokaDrop · устройств в сети: ${peers.size}")
+				TrayController.updateTooltip("KokaDrop В· СѓСЃС‚СЂРѕР№СЃС‚РІ РІ СЃРµС‚Рё: ${peers.size}")
 			}
 		}
 
 		if (options.sendPaths.isNotEmpty()) {
 			scope.launch {
-				delay(800) // даём discovery время найти устройства
+				delay(800) // РґР°С‘Рј discovery РІСЂРµРјСЏ РЅР°Р№С‚Рё СѓСЃС‚СЂРѕР№СЃС‚РІР°
 				sendFiles(options.sendPaths)
 			}
 		}
@@ -96,7 +97,20 @@ class AppViewModel(private val options: LaunchOptions) {
 	}
 
 	fun setDragOver(value: Boolean) {
-		_dragOver.value = value
+		if (!value) {
+			dragResetJob?.cancel()
+			dragResetJob = null
+			_dragOver.value = false
+			return
+		}
+		_dragOver.value = true
+		// Страховка: если dragExit не придёт (бывает при отпускании за окном),
+		// подсветка гаснет сама. dragOver обновляет таймер каждые ~100 мс.
+		dragResetJob?.cancel()
+		dragResetJob = scope.launch {
+			delay(1200)
+			_dragOver.value = false
+		}
 	}
 
 	fun sendFiles(files: List<File>, peerId: String? = null) {
@@ -104,12 +118,12 @@ class AppViewModel(private val options: LaunchOptions) {
 		scope.launch {
 			val sources = Sources.fromPaths(files)
 			if (sources.isEmpty()) {
-				notify("Нечего отправлять: файлы не найдены")
+				notify("РќРµС‡РµРіРѕ РѕС‚РїСЂР°РІР»СЏС‚СЊ: С„Р°Р№Р»С‹ РЅРµ РЅР°Р№РґРµРЅС‹")
 				return@launch
 			}
 			val transferId = device.send(sources, peerId)
 			if (transferId == null) {
-				notify("Устройство KokaDrop не найдено в локальной сети")
+				notify("РЈСЃС‚СЂРѕР№СЃС‚РІРѕ KokaDrop РЅРµ РЅР°Р№РґРµРЅРѕ РІ Р»РѕРєР°Р»СЊРЅРѕР№ СЃРµС‚Рё")
 			}
 		}
 	}
@@ -118,7 +132,7 @@ class AppViewModel(private val options: LaunchOptions) {
 		val chooser = JFileChooser().apply {
 			isMultiSelectionEnabled = true
 			fileSelectionMode = JFileChooser.FILES_AND_DIRECTORIES
-			dialogTitle = "Отправить через KokaDrop"
+			dialogTitle = "РћС‚РїСЂР°РІРёС‚СЊ С‡РµСЂРµР· KokaDrop"
 		}
 		if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 			sendFiles(chooser.selectedFiles.toList())
@@ -133,7 +147,7 @@ class AppViewModel(private val options: LaunchOptions) {
 		device.updateSettings(transform)
 	}
 
-	fun trayTooltip(): String = "KokaDrop · устройств в сети: ${device.peers.value.size}"
+	fun trayTooltip(): String = "KokaDrop В· СѓСЃС‚СЂРѕР№СЃС‚РІ РІ СЃРµС‚Рё: ${device.peers.value.size}"
 
 	fun isAutostartEnabled(): Boolean = Autostart.isEnabled()
 

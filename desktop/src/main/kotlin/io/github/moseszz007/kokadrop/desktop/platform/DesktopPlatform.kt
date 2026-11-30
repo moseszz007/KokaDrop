@@ -35,6 +35,7 @@ fun Component.attachDropTarget(onHover: (Boolean) -> Unit, onDrop: (List<File>) 
 
 		override fun dragOver(dtde: DropTargetDragEvent) {
 			if (dtde.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
+				onHover(true)
 				dtde.acceptDrag(DnDConstants.ACTION_COPY)
 			} else {
 				dtde.rejectDrag()
