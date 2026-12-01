@@ -1,11 +1,10 @@
 package io.github.moseszz007.kokadrop.desktop.platform
 
 import io.github.moseszz007.kokadrop.core.KokaLog
+import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Component
 import java.awt.Dimension
-import java.awt.Font
-import java.awt.GradientPaint
 import java.awt.RenderingHints
 import java.awt.datatransfer.DataFlavor
 import java.awt.dnd.DnDConstants
@@ -75,21 +74,25 @@ object KokaIcon {
 		val image = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
 		val g = image.createGraphics()
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+		g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
 
-		g.paint = GradientPaint(
-			0f, 0f, Color(0x3D, 0x7B, 0xFF),
-			size.toFloat(), size.toFloat(), Color(0x24, 0xC6, 0xA8)
-		)
+		// Акцентная плашка.
+		g.color = Color(0x4F, 0x7C, 0xFF)
 		g.fillRoundRect(0, 0, size, size, size / 3, size / 3)
 
+		// Тот же знак, что и в логотипе: две встречные стрелки.
+		val s = size.toFloat()
 		g.color = Color.WHITE
-		g.font = Font("Segoe UI", Font.BOLD, (size * 0.62f).toInt())
-		val metrics = g.fontMetrics
-		val text = "K"
-		val x = (size - metrics.stringWidth(text)) / 2
-		val y = (size - metrics.height) / 2 + metrics.ascent
-		g.drawString(text, x, y)
+		g.stroke = BasicStroke(s * 0.10f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+
+		g.drawLine((0.18f * s).toInt(), (0.33f * s).toInt(), (0.74f * s).toInt(), (0.33f * s).toInt())
+		g.drawLine((0.60f * s).toInt(), (0.19f * s).toInt(), (0.78f * s).toInt(), (0.33f * s).toInt())
+		g.drawLine((0.60f * s).toInt(), (0.47f * s).toInt(), (0.78f * s).toInt(), (0.33f * s).toInt())
+
+		g.drawLine((0.82f * s).toInt(), (0.67f * s).toInt(), (0.26f * s).toInt(), (0.67f * s).toInt())
+		g.drawLine((0.40f * s).toInt(), (0.53f * s).toInt(), (0.22f * s).toInt(), (0.67f * s).toInt())
+		g.drawLine((0.40f * s).toInt(), (0.81f * s).toInt(), (0.22f * s).toInt(), (0.67f * s).toInt())
+
 		g.dispose()
 		return image
 	}

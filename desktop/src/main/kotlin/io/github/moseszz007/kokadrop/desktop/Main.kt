@@ -39,7 +39,7 @@ fun main(args: Array<String>) {
 
 	application {
 		var visible by remember { mutableStateOf(!options.hidden || options.sendPaths.isNotEmpty()) }
-		val windowState = rememberWindowState(width = 460.dp, height = 760.dp)
+		val windowState = rememberWindowState(width = 460.dp, height = 700.dp)
 		val settings by model.device.settings.collectAsState()
 
 		LaunchedEffect(Unit) {

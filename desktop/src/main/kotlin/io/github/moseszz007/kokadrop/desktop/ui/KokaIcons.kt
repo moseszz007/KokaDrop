@@ -167,3 +167,26 @@ private fun DrawScope.drawRefresh(tint: Color, s: Float, stroke: Float) {
 	}
 	drawPath(path, tint)
 }
+
+/**
+ * Логотип KokaDrop: два встречных потока — обмен файлами между устройствами.
+ * Рисуется теми же примитивами, что и иконки, и масштабируется без потерь.
+ */
+@Composable
+fun KokaLogo(size: Dp, tint: Color = Color.White, modifier: Modifier = Modifier) {
+	Canvas(modifier.size(size)) {
+		val s = this.size.minDimension
+		val stroke = s * 0.115f
+		val cap = StrokeCap.Round
+
+		// Верхняя стрелка — вправо.
+		drawLine(tint, Offset(0.18f * s, 0.33f * s), Offset(0.74f * s, 0.33f * s), stroke, cap)
+		drawLine(tint, Offset(0.60f * s, 0.19f * s), Offset(0.78f * s, 0.33f * s), stroke, cap)
+		drawLine(tint, Offset(0.60f * s, 0.47f * s), Offset(0.78f * s, 0.33f * s), stroke, cap)
+
+		// Нижняя стрелка — влево.
+		drawLine(tint, Offset(0.82f * s, 0.67f * s), Offset(0.26f * s, 0.67f * s), stroke, cap)
+		drawLine(tint, Offset(0.40f * s, 0.53f * s), Offset(0.22f * s, 0.67f * s), stroke, cap)
+		drawLine(tint, Offset(0.40f * s, 0.81f * s), Offset(0.22f * s, 0.67f * s), stroke, cap)
+	}
+}

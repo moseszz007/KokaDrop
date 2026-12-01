@@ -82,15 +82,11 @@ fun Modifier.toggleMaximizeOnDoubleClick(windowState: WindowState): Modifier = p
 	)
 }
 
-/**
- * Заголовок окна в стиле приложения: логотип, статус сети, тема, настройки и
- * кнопки окна. Слева и по центру — область перетаскивания.
- */
+/** Заголовок окна: логотип, статус сети, тема, настройки и кнопки окна. */
 @Composable
 fun KokaTitleBar(
 	window: ComposeWindow,
 	windowState: WindowState,
-	dark: Boolean,
 	peerCount: Int,
 	onToggleTheme: () -> Unit,
 	onSettings: () -> Unit,
@@ -99,10 +95,10 @@ fun KokaTitleBar(
 	val colors = LocalKokaColors.current
 
 	Row(
-		Modifier.fillMaxWidth().height(62.dp).padding(start = 18.dp, end = 10.dp),
+		Modifier.fillMaxWidth().height(60.dp).padding(start = 16.dp, end = 8.dp),
 		verticalAlignment = Alignment.CenterVertically
 	) {
-		// Слева — область перетаскивания окна. Кнопки справа лежат вне её,
+		// Слева — область перетаскивания. Кнопки справа лежат вне её,
 		// поэтому клики по ним не перехватываются.
 		Row(
 			Modifier
@@ -112,34 +108,36 @@ fun KokaTitleBar(
 				.toggleMaximizeOnDoubleClick(windowState),
 			verticalAlignment = Alignment.CenterVertically
 		) {
-			LogoBadge(38.dp)
-			Spacer(Modifier.width(11.dp))
+			LogoBadge(32.dp)
+			Spacer(Modifier.width(10.dp))
 			Column(Modifier.weight(1f)) {
-				TextLine("KokaDrop", size = 16, weight = FontWeight.Bold)
+				TextLine("KokaDrop", size = 15, weight = FontWeight.SemiBold)
 				TextLine("локальная сеть", size = 11, color = colors.muted, maxLines = 1)
 			}
 			StatusPill(peerCount)
 			Spacer(Modifier.width(12.dp))
 		}
 
-		WindowIconButton(icon = KokaIconType.Theme, dark = dark, onClick = onToggleTheme)
-		WindowIconButton(icon = KokaIconType.Settings, dark = dark, onClick = onSettings)
-		Spacer(Modifier.width(4.dp))
-		Box(Modifier.width(1.dp).height(22.dp).background(colors.divider))
-		Spacer(Modifier.width(4.dp))
-		WindowIconButton(icon = KokaIconType.Minimize, dark = dark, onClick = { windowState.isMinimized = true })
-		WindowIconButton(icon = KokaIconType.Close, dark = dark, danger = true, onClick = onClose)
+		WindowIconButton(KokaIconType.Theme, onClick = onToggleTheme)
+		WindowIconButton(KokaIconType.Settings, onClick = onSettings)
+		Spacer(Modifier.width(6.dp))
+		WindowIconButton(KokaIconType.Minimize, onClick = { windowState.isMinimized = true })
+		WindowIconButton(KokaIconType.Close, danger = true, onClick = onClose)
 	}
 }
 
+/** Логотип на акцентной плашке. */
 @Composable
 fun LogoBadge(size: Dp) {
 	val colors = LocalKokaColors.current
 	Box(
-		Modifier.size(size).clip(RoundedCornerShape(size / 3)).background(colors.vivid),
+		Modifier
+			.size(size)
+			.clip(RoundedCornerShape(size / 3f))
+			.background(colors.accent),
 		contentAlignment = Alignment.Center
 	) {
-		TextLine("K", size = (size.value * 0.52f).toInt(), weight = FontWeight.Bold, color = Color.White)
+		KokaLogo(size = size * 0.58f, tint = colors.onAccent)
 	}
 }
 
@@ -150,37 +148,37 @@ private fun StatusPill(peerCount: Int) {
 	Row(
 		Modifier
 			.clip(RoundedCornerShape(50))
-			.background(if (online) colors.success.copy(alpha = 0.14f) else colors.muted.copy(alpha = 0.12f))
-			.padding(horizontal = 11.dp, vertical = 6.dp),
+			.background(colors.surfaceAlt)
+			.padding(horizontal = 10.dp, vertical = 5.dp),
 		verticalAlignment = Alignment.CenterVertically,
-		horizontalArrangement = Arrangement.spacedBy(7.dp)
+		horizontalArrangement = Arrangement.spacedBy(6.dp)
 	) {
 		Box(
-			Modifier.size(8.dp).clip(CircleShape)
+			Modifier.size(6.dp).clip(CircleShape)
 				.background(if (online) colors.success else colors.muted)
 		)
 		TextLine(
 			if (online) "$peerCount в сети" else "поиск…",
 			size = 11,
 			weight = FontWeight.Medium,
-			color = if (online) colors.success else colors.muted
+			color = if (online) colors.text else colors.muted
 		)
 	}
 }
 
 @Composable
-private fun WindowIconButton(icon: KokaIconType, dark: Boolean, danger: Boolean = false, onClick: () -> Unit) {
+private fun WindowIconButton(icon: KokaIconType, danger: Boolean = false, onClick: () -> Unit) {
 	val colors = LocalKokaColors.current
 	val interaction = remember { MutableInteractionSource() }
 	val hovered by interaction.collectIsHoveredAsState()
 
 	val background by animateColorAsState(
 		when {
-			hovered && danger -> colors.danger.copy(alpha = 0.16f)
-			hovered -> Color.White.copy(alpha = if (dark) 0.10f else 0.85f)
+			hovered && danger -> colors.danger.copy(alpha = 0.12f)
+			hovered -> colors.surfaceAlt
 			else -> Color.Transparent
 		},
-		animationSpec = tween(140)
+		animationSpec = tween(120)
 	)
 	val contentColor by animateColorAsState(
 		when {
@@ -188,18 +186,24 @@ private fun WindowIconButton(icon: KokaIconType, dark: Boolean, danger: Boolean 
 			hovered -> colors.text
 			else -> colors.muted
 		},
-		animationSpec = tween(140)
+		animationSpec = tween(120)
 	)
 
 	Box(
 		Modifier
-			.size(34.dp)
-			.clip(RoundedCornerShape(10.dp))
+			.size(32.dp)
+			.clip(RoundedCornerShape(8.dp))
 			.background(background)
 			.hoverable(interaction)
 			.clickable(onClick = onClick),
 		contentAlignment = Alignment.Center
 	) {
-		KokaIcon(type = icon, size = 18.dp, tint = contentColor)
+		KokaIcon(type = icon, size = 17.dp, tint = contentColor)
 	}
+}
+
+/** Тонкая линия-разделитель под заголовком. */
+@Composable
+fun TitleDivider() {
+	Box(Modifier.fillMaxWidth().height(1.dp).background(LocalKokaColors.current.border))
 }

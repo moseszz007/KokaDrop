@@ -13,89 +13,66 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 
-/** Фирменные цвета KokaDrop. */
+/** Единственный акцент приложения. */
 val KokaBlue = Color(0xFF4F7CFF)
-val KokaViolet = Color(0xFF8B5CF6)
-val KokaCyan = Color(0xFF22D3EE)
-val KokaMint = Color(0xFF2DD4A7)
 
 /**
- * Палитра окна. Отдельные роли для «стекла» (полупрозрачные карточки поверх
- * градиентного фона) и для плотных поверхностей внутри карточек.
+ * Сдержанная палитра: почти нейтральный фон, один акцент и семантические цвета.
+ * Никаких тройных градиентов — только спокойные поверхности и тонкие границы.
  */
 data class KokaColors(
 	val backgroundTop: Color,
 	val backgroundBottom: Color,
-	val glowA: Color,
-	val glowB: Color,
-	val glowC: Color,
-	val card: Color,
-	val cardStrong: Color,
-	val cardBorder: Color,
-	val solid: Color,
+	val surface: Color,
+	val surfaceAlt: Color,
+	val border: Color,
+	val borderStrong: Color,
 	val text: Color,
 	val muted: Color,
 	val accent: Color,
-	val accent2: Color,
-	val accent3: Color,
 	val onAccent: Color,
 	val success: Color,
 	val danger: Color,
-	val warning: Color,
-	val divider: Color
+	val warning: Color
 ) {
-	val brand: Brush get() = Brush.linearGradient(listOf(accent, accent2))
-	val vivid: Brush get() = Brush.linearGradient(listOf(accent, accent2, accent3))
 	val background: Brush get() = Brush.verticalGradient(listOf(backgroundTop, backgroundBottom))
 }
 
 private fun lightColors() = KokaColors(
-	backgroundTop = Color(0xFFF4F7FF),
-	backgroundBottom = Color(0xFFE8F1FF),
-	glowA = Color(0x8892B8FF),
-	glowB = Color(0x77C9A7FF),
-	glowC = Color(0x7A8FF3E4),
-	card = Color(0xB3FFFFFF),
-	cardStrong = Color(0xE6FFFFFF),
-	cardBorder = Color(0xFFFFFFFF),
-	solid = Color(0xFFFFFFFF),
-	text = Color(0xFF0F1729),
-	muted = Color(0xFF66748F),
+	backgroundTop = Color(0xFFFCFDFE),
+	backgroundBottom = Color(0xFFF3F5F9),
+	surface = Color(0xFFFFFFFF),
+	surfaceAlt = Color(0xFFF3F5F9),
+	border = Color(0xFFE6E9F0),
+	borderStrong = Color(0xFFD5DBE7),
+	text = Color(0xFF14181F),
+	muted = Color(0xFF6C7686),
 	accent = KokaBlue,
-	accent2 = KokaViolet,
-	accent3 = KokaCyan,
 	onAccent = Color.White,
-	success = Color(0xFF12B981),
-	danger = Color(0xFFF43F5E),
-	warning = Color(0xFFF59E0B),
-	divider = Color(0x14000000)
+	success = Color(0xFF16A34A),
+	danger = Color(0xFFE5484D),
+	warning = Color(0xFFD97706)
 )
 
 private fun darkColors() = KokaColors(
-	backgroundTop = Color(0xFF0A1024),
-	backgroundBottom = Color(0xFF121A34),
-	glowA = Color(0x803A63FF),
-	glowB = Color(0x70903EFF),
-	glowC = Color(0x6614C8BE),
-	card = Color(0x14FFFFFF),
-	cardStrong = Color(0x1FFFFFFF),
-	cardBorder = Color(0x26FFFFFF),
-	solid = Color(0xFF161F36),
-	text = Color(0xFFEDF2FF),
-	muted = Color(0xFF94A5C6),
+	backgroundTop = Color(0xFF121419),
+	backgroundBottom = Color(0xFF0E1014),
+	surface = Color(0xFF16181E),
+	surfaceAlt = Color(0xFF1C1F27),
+	border = Color(0xFF262A33),
+	borderStrong = Color(0xFF333845),
+	text = Color(0xFFE8EAEF),
+	muted = Color(0xFF8A93A3),
 	accent = Color(0xFF6E8DFF),
-	accent2 = Color(0xFFA78BFA),
-	accent3 = Color(0xFF35DAD1),
-	onAccent = Color(0xFF0A1024),
-	success = Color(0xFF34D399),
-	danger = Color(0xFFFB7185),
-	warning = Color(0xFFFBBF24),
-	divider = Color(0x1AFFFFFF)
+	onAccent = Color(0xFF0E1014),
+	success = Color(0xFF3DD68C),
+	danger = Color(0xFFF2555A),
+	warning = Color(0xFFE0A24A)
 )
 
 val LocalKokaColors = staticCompositionLocalOf { lightColors() }
 
-/** Типографика KokaDrop: один системный шрифт на все стили Material. */
+/** Типографика KokaDrop: один встроенный шрифт на все стили Material. */
 private val KokaTypography: Typography = run {
 	val family = KokaFonts.family
 	val base = Typography()
@@ -124,17 +101,17 @@ fun KokaTheme(dark: Boolean, content: @Composable () -> Unit) {
 	val scheme = if (dark) {
 		darkColorScheme(
 			primary = colors.accent,
-			secondary = colors.accent2,
+			secondary = colors.accent,
 			background = colors.backgroundTop,
-			surface = colors.solid,
+			surface = colors.surface,
 			onSurface = colors.text
 		)
 	} else {
 		lightColorScheme(
 			primary = colors.accent,
-			secondary = colors.accent2,
+			secondary = colors.accent,
 			background = colors.backgroundTop,
-			surface = colors.solid,
+			surface = colors.surface,
 			onSurface = colors.text
 		)
 	}
