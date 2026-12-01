@@ -62,6 +62,23 @@ class AppViewModel(private val options: LaunchOptions) {
 	private var dragResetJob: Job? = null
 	private var started = false
 
+	/** Файлы, присланные вторым экземпляром процесса. */
+	private val _externalFiles = MutableStateFlow<List<File>>(emptyList())
+	val externalFiles: StateFlow<List<File>> = _externalFiles
+
+	/** Запрос показать окно (повторный запуск ярлыка). */
+	private val _focusRequest = MutableStateFlow(0)
+	val focusRequest: StateFlow<Int> = _focusRequest
+
+	fun submitExternal(files: List<File>) {
+		if (files.isNotEmpty()) _externalFiles.value = files
+		_focusRequest.value = _focusRequest.value + 1
+	}
+
+	fun clearExternal() {
+		_externalFiles.value = emptyList()
+	}
+
 	fun start() {
 		if (started) return
 		started = true

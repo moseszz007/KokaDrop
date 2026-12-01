@@ -49,16 +49,22 @@ cd KokaDrop
 
 ### Android
 
-1. Открыть папку `KokaDrop` в Android Studio (AGP 8.7.3, JDK 17, SDK 35).
-2. Собрать модуль `androidApp` → `assembleDebug`.
-3. Установить APK на телефон, выдать разрешение на уведомления.
+1. Поставить Android SDK (platform 35, build-tools 35.0.0) или открыть проект в Android Studio.
+2. Собрать debug-APK:
 
-```
-adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+```powershell
+.\gradlew.bat :androidApp:assembleDebug
+# готовый файл: androidApp\build\outputs\apk\debug\androidApp-debug.apk
 ```
 
-Оба устройства должны быть в одной подсети (один Wi-Fi роутер). На Windows при первом
-запуске разрешить приложение в брандмауэре для частных сетей.
+APK подписан debug-ключом и ставится на телефон:
+
+```powershell
+adb install -r androidApp\build\outputs\apk\debug\androidApp-debug.apk
+```
+
+> Проект можно держать и в пути с кириллицей: в `gradle.properties` включён
+> `android.overridePathCheck=true`, иначе AGP отказывается собирать.
 
 ## Как это работает
 

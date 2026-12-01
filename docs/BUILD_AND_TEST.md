@@ -138,8 +138,10 @@ adb logcat -s System.out | Select-String "KokaDrop"
 
 ## 8. Что уже проверено в этом репозитории
 
-- `:core:compileKotlin`, `:desktop:compileKotlin` — компилируются.
 - `:core:test` — 3 теста проходят (передача 3 МБ с папками, ошибка порта, sanitize путей).
-- `:desktop:run` — приложение стартует: сервис приёма на 47822, discovery активен,
-  окно и трей создаются без исключений.
-- Сборка Android не проверялась в этом окружении: Android SDK не установлен.
+- `:desktop:compileKotlin` и `:desktop:run` — приложение стартует, окно и трей создаются.
+- `:androidApp:assembleDebug` — **APK собирается** (проверено с SDK 35), файл
+  `androidApp/build/outputs/apk/debug/androidApp-debug.apk` (~9 МБ).
+- Single instance: второй запуск (в том числе «Отправить → KokaDrop») передаёт пути
+  работающему экземпляру и завершается, новых окон и треев не появляется.
+- Установка на живое устройство и сквозная передача Windows ↔ Android ещё не проверялись.

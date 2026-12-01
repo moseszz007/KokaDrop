@@ -196,24 +196,25 @@ fun HomeScreen(device: KokaDevice) {
 
 @Composable
 private fun Header(onSettings: () -> Unit) {
+	val colors = LocalKokaColors.current
 	Row(verticalAlignment = Alignment.CenterVertically) {
 		Box(
-			Modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
-				.background(Brush.linearGradient(listOf(KokaBlue, KokaGreen))),
+			Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(colors.accent),
 			contentAlignment = Alignment.Center
 		) {
-			Text("K", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+			KokaLogo(size = 21.dp, tint = colors.onAccent)
 		}
 		Spacer(Modifier.width(10.dp))
 		Column(Modifier.weight(1f)) {
-			Text("KokaDrop", fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-			Text(
-				"Приём работает в фоне",
-				fontSize = 11.sp,
-				color = MaterialTheme.colorScheme.onSurfaceVariant
-			)
+			Text("KokaDrop", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+			Text("приём работает в фоне", fontSize = 11.sp, color = colors.muted)
 		}
-		TextButton(onClick = onSettings) { Text("⚙", fontSize = 18.sp) }
+		Box(
+			Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onSettings),
+			contentAlignment = Alignment.Center
+		) {
+			Text("⚙", fontSize = 18.sp, color = colors.muted)
+		}
 	}
 }
 
@@ -257,17 +258,22 @@ private fun PeerCard(peer: DiscoveredPeer, selected: Boolean, onClick: () -> Uni
 	Card(
 		modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
 		colors = CardDefaults.cardColors(
-			containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-			else MaterialTheme.colorScheme.surface
+			containerColor = if (selected) LocalKokaColors.current.accent.copy(alpha = 0.05f)
+			else LocalKokaColors.current.surface
 		)
 	) {
+		val colors = LocalKokaColors.current
 		Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
 			Box(
-				Modifier.size(32.dp).clip(CircleShape)
-					.background(MaterialTheme.colorScheme.surfaceVariant),
+				Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(colors.surfaceAlt),
 				contentAlignment = Alignment.Center
 			) {
-				Text(if (peer.isAndroid) "📱" else "🖥", fontSize = 15.sp)
+				Text(
+					if (peer.isAndroid) "A" else "W",
+					fontSize = 13.sp,
+					fontWeight = FontWeight.SemiBold,
+					color = if (selected) colors.accent else colors.muted
+				)
 			}
 			Spacer(Modifier.width(10.dp))
 			Column(Modifier.weight(1f)) {
@@ -275,10 +281,10 @@ private fun PeerCard(peer: DiscoveredPeer, selected: Boolean, onClick: () -> Uni
 				Text(
 					"${peer.host}${if (peer.trusted) " · доверено" else ""}",
 					fontSize = 11.sp,
-					color = MaterialTheme.colorScheme.onSurfaceVariant
+					color = colors.muted
 				)
 			}
-			if (selected) Text("✓", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
+			if (selected) Text("✓", fontSize = 16.sp, color = colors.accent)
 		}
 	}
 }
@@ -307,7 +313,9 @@ private fun TransferCard(progress: TransferProgress, onPause: () -> Unit, onCanc
 			}
 			LinearProgressIndicator(
 				progress = { progress.fraction },
-				modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+				modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+				color = LocalKokaColors.current.accent,
+				trackColor = LocalKokaColors.current.surfaceAlt
 			)
 			Row {
 				Text(

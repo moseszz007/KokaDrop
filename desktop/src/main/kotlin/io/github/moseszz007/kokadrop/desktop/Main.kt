@@ -16,6 +16,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.moseszz007.kokadrop.desktop.platform.KokaIcon
+import io.github.moseszz007.kokadrop.desktop.platform.SingleInstance
 import io.github.moseszz007.kokadrop.desktop.platform.TrayController
 import io.github.moseszz007.kokadrop.desktop.platform.attachDropTarget
 import io.github.moseszz007.kokadrop.desktop.ui.KokaApp
@@ -33,14 +34,35 @@ import java.io.File
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
 	val options = LaunchOptions.parse(args)
+
+	// Если KokaDrop уже запущен — передаём ему файлы и выходим,
+	// чтобы не поднимать второй трей и второй deviceId.
+	if (SingleInstance.tryForward(options.sendPaths)) {
+		return
+	}
+
 	val model = AppViewModel(options)
 	model.start()
+	SingleInstance.startServer { files -> model.submitExternal(files) }
 	Runtime.getRuntime().addShutdownHook(Thread { model.dispose() })
 
 	application {
 		var visible by remember { mutableStateOf(!options.hidden || options.sendPaths.isNotEmpty()) }
 		val windowState = rememberWindowState(width = 460.dp, height = 700.dp)
 		val settings by model.device.settings.collectAsState()
+
+		// Второй запуск ярлыка: показываем окно, а файлы отправляем в текущую сессию.
+		val focusRequest by model.focusRequest.collectAsState()
+		val externalFiles by model.externalFiles.collectAsState()
+		LaunchedEffect(focusRequest, externalFiles) {
+			if (focusRequest > 0) {
+				visible = true
+				if (externalFiles.isNotEmpty()) {
+					model.sendFiles(externalFiles)
+					model.clearExternal()
+				}
+			}
+		}
 
 		LaunchedEffect(Unit) {
 			TrayController.install(
