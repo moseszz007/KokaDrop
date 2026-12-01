@@ -6,11 +6,12 @@ import androidx.compose.ui.text.platform.Font
 import java.io.File
 
 /**
- * Шрифт интерфейса — Inter (SIL OFL 1.1), лежит в ресурсах приложения.
+ * Шрифт интерфейса — Onest (SIL OFL 1.1), лежит в ресурсах приложения.
  *
- * Inter сделан специально для интерфейсов: крупный x-height, ровные штрихи,
- * полная кириллица — на 11–13 px читается заметно лучше системного Segoe UI.
- * Если ресурс недоступен, откатываемся на Segoe UI, затем на шрифт по умолчанию.
+ * Onest — современный кириллический UI-шрифт: крупный x-height, спокойные
+ * пропорции, полная поддержка русского. На 11–13 px читается лучше системного
+ * Segoe UI. Если ресурс недоступен, откатываемся на Segoe UI, затем на шрифт
+ * по умолчанию.
  */
 object KokaFonts {
 
@@ -20,10 +21,10 @@ object KokaFonts {
 	)
 
 	private val bundled = listOf(
-		"fonts/Inter-Regular.ttf" to FontWeight.Normal,
-		"fonts/Inter-Medium.ttf" to FontWeight.Medium,
-		"fonts/Inter-SemiBold.ttf" to FontWeight.SemiBold,
-		"fonts/Inter-Bold.ttf" to FontWeight.Bold
+		"fonts/Onest-Regular.ttf" to FontWeight.Normal,
+		"fonts/Onest-Medium.ttf" to FontWeight.Medium,
+		"fonts/Onest-SemiBold.ttf" to FontWeight.SemiBold,
+		"fonts/Onest-Bold.ttf" to FontWeight.Bold
 	)
 
 	val family: FontFamily = loadBundled() ?: loadSystem() ?: FontFamily.Default
