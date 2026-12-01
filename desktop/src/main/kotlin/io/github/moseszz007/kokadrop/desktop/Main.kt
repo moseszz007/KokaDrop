@@ -104,21 +104,30 @@ fun main(args: Array<String>) {
 /** Разбор аргументов командной строки. */
 data class LaunchOptions(
 	val hidden: Boolean,
-	val sendPaths: List<File>
+	val sendPaths: List<File>,
+	val dataDir: File? = null
 ) {
 	companion object {
 		fun parse(args: Array<String>): LaunchOptions {
 			var hidden = false
 			val paths = ArrayList<File>()
 			var collecting = false
-			for (arg in args) {
+			var dataDir: File? = null
+			var index = 0
+			while (index < args.size) {
+				val arg = args[index]
 				when {
 					arg == "--minimized" || arg == "--hidden" -> hidden = true
 					arg == "--send" -> collecting = true
+					arg == "--data" -> {
+						index++
+						if (index < args.size) dataDir = File(args[index])
+					}
 					collecting && !arg.startsWith("--") -> paths.add(File(arg))
 				}
+				index++
 			}
-			return LaunchOptions(hidden, paths.filter { it.exists() })
+			return LaunchOptions(hidden, paths.filter { it.exists() }, dataDir)
 		}
 	}
 }

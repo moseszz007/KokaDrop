@@ -32,7 +32,8 @@ import javax.swing.JFileChooser
 class AppViewModel(private val options: LaunchOptions) {
 
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-	private val appDir = File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "KokaDrop")
+	private val appDir = options.dataDir
+		?: File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "KokaDrop")
 	private val userHome = File(System.getProperty("user.home"))
 
 	private val settingsStore = SettingsStore(File(appDir, "settings.json"))
@@ -48,7 +49,7 @@ class AppViewModel(private val options: LaunchOptions) {
 		scope = scope
 	)
 
-	private val _dragOver = MutableStateFlow(DesktopTheme.isSystemDark())
+	private val _dragOver = MutableStateFlow(false)
 	val dragOver: StateFlow<Boolean> = _dragOver
 
 	private val _notice = MutableStateFlow<String?>(null)

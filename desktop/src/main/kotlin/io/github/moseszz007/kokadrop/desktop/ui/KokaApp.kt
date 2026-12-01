@@ -65,7 +65,7 @@ import io.github.moseszz007.kokadrop.core.TrustedPeer
 import io.github.moseszz007.kokadrop.desktop.AppViewModel
 import java.util.Locale
 
-private val WindowShape = RoundedCornerShape(22.dp)
+private val WindowShape = RoundedCornerShape(18.dp)
 
 /** Главное окно KokaDrop: своя рамка, градиентный фон и «стеклянные» карточки. */
 @Composable
@@ -83,11 +83,7 @@ fun KokaApp(model: AppViewModel, window: ComposeWindow, windowState: WindowState
 		var showSettings by remember { mutableStateOf(false) }
 		val selectedPeer = peers.firstOrNull { it.id == settings.defaultPeerId } ?: peers.firstOrNull()
 
-		Box(Modifier.fillMaxSize().padding(9.dp)) {
-			// мягкая тень вместо системной
-			Box(Modifier.fillMaxSize().padding(top = 5.dp).background(Color(0x38000000), WindowShape))
-			Box(Modifier.fillMaxSize().padding(top = 2.dp).background(Color(0x22000000), WindowShape))
-
+		Box(Modifier.fillMaxSize()) {
 			Box(
 				Modifier
 					.fillMaxSize()
@@ -135,7 +131,7 @@ fun KokaApp(model: AppViewModel, window: ComposeWindow, windowState: WindowState
 						SectionHeader(
 							title = "Устройства рядом",
 							trailing = if (peers.isEmpty()) "поиск…" else "${peers.size}",
-							actionLabel = "⟳",
+							actionIcon = KokaIconType.Refresh,
 							onAction = { model.device.announceNow() }
 						)
 						if (peers.isEmpty()) {
@@ -271,21 +267,25 @@ private fun DropZone(active: Boolean, peerName: String?, hasPeers: Boolean, onPi
 						.border(1.5.dp, colors.accent, CircleShape)
 				)
 				Box(
-					Modifier.size(54.dp).clip(CircleShape).background(colors.vivid),
+					Modifier.size(56.dp).clip(CircleShape).background(colors.vivid),
 					contentAlignment = Alignment.Center
 				) {
-					TextLine(if (active) "✓" else "↓", size = 24, color = Color.White, weight = FontWeight.Bold)
+					KokaIcon(
+						type = if (active) KokaIconType.Check else KokaIconType.ArrowDown,
+						size = 26.dp,
+						tint = Color.White
+					)
 				}
 			}
 
 			TextLine(
 				if (active) "Отпустите — отправим" else "Перетащите файлы и папки",
-				size = 15,
+				size = 16,
 				weight = FontWeight.SemiBold
 			)
 			TextLine(
 				if (peerName != null) "Получатель: $peerName" else "Ищем устройства в локальной сети…",
-				size = 11,
+				size = 12,
 				color = colors.muted
 			)
 			GradientButton("Выбрать файлы", enabled = hasPeers, onClick = onPick)
@@ -315,8 +315,8 @@ private fun IncomingCard(request: IncomingRequest, onAccept: (String) -> Unit, o
 			Spacer(Modifier.weight(1f))
 			TextLine("${request.manifest.files.size} файл(ов)", size = 11, color = colors.muted)
 		}
-		TextLine("${request.peer.name} · ${formatSize(request.manifest.totalBytes)}", size = 12)
-		TextLine("Код сверки: ${request.sas}", size = 10, color = colors.muted)
+		TextLine("${request.peer.name} · ${formatSize(request.manifest.totalBytes)}", size = 13)
+		TextLine("Код сверки: ${request.sas}", size = 11, color = colors.muted)
 		Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 			GradientButton("Принять", onClick = { onAccept(request.id) })
 			GhostButton("Отклонить", onClick = { onReject(request.id) })
@@ -328,21 +328,44 @@ private fun IncomingCard(request: IncomingRequest, onAccept: (String) -> Unit, o
 private fun SectionHeader(
 	title: String,
 	trailing: String,
-	actionLabel: String,
+	actionLabel: String = "",
+	actionIcon: KokaIconType? = null,
 	showAction: Boolean = true,
 	onAction: () -> Unit
 ) {
 	val colors = LocalKokaColors.current
 	Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-		TextLine(title, size = 12, weight = FontWeight.Bold, color = colors.muted, maxLines = 1)
+		TextLine(title, size = 13, weight = FontWeight.Bold, color = colors.muted, maxLines = 1)
 		if (trailing.isNotEmpty()) {
 			Spacer(Modifier.width(8.dp))
-			TextLine(trailing, size = 10, color = colors.muted.copy(alpha = 0.8f))
+			TextLine(trailing, size = 11, color = colors.muted.copy(alpha = 0.85f))
 		}
 		Spacer(Modifier.weight(1f))
 		if (showAction) {
-			TextButtonLight(actionLabel, onClick = onAction)
+			if (actionIcon != null) {
+				IconActionButton(actionIcon, onAction)
+			} else if (actionLabel.isNotEmpty()) {
+				TextButtonLight(actionLabel, onClick = onAction)
+			}
 		}
+	}
+}
+
+@Composable
+private fun IconActionButton(icon: KokaIconType, onClick: () -> Unit) {
+	val colors = LocalKokaColors.current
+	val interaction = remember { MutableInteractionSource() }
+	val hovered by interaction.collectIsHoveredAsState()
+	Box(
+		Modifier
+			.size(30.dp)
+			.clip(RoundedCornerShape(9.dp))
+			.background(if (hovered) colors.accent.copy(alpha = 0.14f) else Color.Transparent)
+			.hoverable(interaction)
+			.clickable(onClick = onClick),
+		contentAlignment = Alignment.Center
+	) {
+		KokaIcon(icon, size = 17.dp, tint = if (hovered) colors.accent else colors.muted)
 	}
 }
 
@@ -378,11 +401,11 @@ private fun PeerRow(peer: DiscoveredPeer, selected: Boolean, onClick: () -> Unit
 				.background(if (peer.isAndroid) colors.vivid else Brush.linearGradient(listOf(colors.accent, colors.accent3))),
 			contentAlignment = Alignment.Center
 		) {
-			TextLine(if (peer.isAndroid) "A" else "W", size = 15, color = Color.White, weight = FontWeight.Bold)
+			TextLine(if (peer.isAndroid) "A" else "W", size = 16, color = Color.White, weight = FontWeight.Bold)
 		}
 		Spacer(Modifier.width(11.dp))
 		Column(Modifier.weight(1f)) {
-			TextLine(peer.name, size = 13, weight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.fillMaxWidth())
+			TextLine(peer.name, size = 14, weight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.fillMaxWidth())
 			TextLine(
 				buildString {
 					append(peer.host)
@@ -390,7 +413,7 @@ private fun PeerRow(peer: DiscoveredPeer, selected: Boolean, onClick: () -> Unit
 					append(if (peer.isAndroid) "Android" else "Windows")
 					if (peer.trusted) append(" · доверено")
 				},
-				size = 10,
+				size = 11,
 				color = colors.muted,
 				maxLines = 1
 			)
@@ -421,24 +444,23 @@ private fun TransferRow(progress: TransferProgress, onPause: () -> Unit, onCance
 	) {
 		Row(verticalAlignment = Alignment.CenterVertically) {
 			Box(
-				Modifier.size(26.dp).clip(RoundedCornerShape(9.dp))
+				Modifier.size(28.dp).clip(RoundedCornerShape(9.dp))
 					.background(
 						if (progress.direction == TransferDirection.SEND) colors.brand
 						else Brush.linearGradient(listOf(colors.accent3, colors.accent))
 					),
 				contentAlignment = Alignment.Center
 			) {
-				TextLine(
-					if (progress.direction == TransferDirection.SEND) "↑" else "↓",
-					size = 13,
-					color = Color.White,
-					weight = FontWeight.Bold
+				KokaIcon(
+					type = if (progress.direction == TransferDirection.SEND) KokaIconType.ArrowUp else KokaIconType.ArrowDown,
+					size = 15.dp,
+					tint = Color.White
 				)
 			}
-			Spacer(Modifier.width(9.dp))
+			Spacer(Modifier.width(10.dp))
 			TextLine(
 				progress.peerName,
-				size = 12,
+				size = 13,
 				weight = FontWeight.SemiBold,
 				modifier = Modifier.weight(1f),
 				maxLines = 1
@@ -451,15 +473,15 @@ private fun TransferRow(progress: TransferProgress, onPause: () -> Unit, onCance
 		Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
 			TextLine(
 				"${formatSize(progress.bytesDone)} / ${formatSize(progress.bytesTotal)}",
-				size = 10,
+				size = 11,
 				color = colors.muted
 			)
 			Spacer(Modifier.weight(1f))
-			TextLine(speedLabel(progress), size = 10, color = colors.muted)
+			TextLine(speedLabel(progress), size = 11, color = colors.muted)
 		}
 
 		if (progress.message.isNotEmpty()) {
-			TextLine(progress.message, size = 10, color = colors.muted, maxLines = 1, modifier = Modifier.fillMaxWidth())
+			TextLine(progress.message, size = 11, color = colors.muted, maxLines = 1, modifier = Modifier.fillMaxWidth())
 		}
 
 		if (active) {
@@ -606,7 +628,7 @@ private fun HintCard(text: String) {
 			.border(1.dp, colors.cardBorder.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
 			.padding(14.dp)
 	) {
-		TextLine(text, size = 11, color = colors.muted, maxLines = 3)
+		TextLine(text, size = 12, color = colors.muted, maxLines = 3)
 	}
 }
 
@@ -639,7 +661,7 @@ fun GradientButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
 			.padding(horizontal = 18.dp, vertical = 9.dp),
 		contentAlignment = Alignment.Center
 	) {
-		TextLine(text, size = 12, weight = FontWeight.SemiBold, color = if (enabled) colors.onAccent else colors.muted, maxLines = 1)
+		TextLine(text, size = 13, weight = FontWeight.SemiBold, color = if (enabled) colors.onAccent else colors.muted, maxLines = 1)
 	}
 }
 
@@ -654,7 +676,7 @@ private fun FooterBar() {
 	) {
 		Box(Modifier.size(6.dp).clip(CircleShape).background(colors.success))
 		Spacer(Modifier.width(7.dp))
-		TextLine("Трафик не покидает локальную сеть · KokaDrop 1.0", size = 9, color = colors.muted, maxLines = 1)
+		TextLine("Трафик не покидает локальную сеть · KokaDrop 1.0", size = 10, color = colors.muted, maxLines = 1)
 	}
 }
 
@@ -672,7 +694,7 @@ fun GhostButton(text: String, onClick: () -> Unit) {
 			.padding(horizontal = 14.dp, vertical = 8.dp),
 		contentAlignment = Alignment.Center
 	) {
-		TextLine(text, size = 11, weight = FontWeight.Medium, color = colors.muted, maxLines = 1)
+		TextLine(text, size = 12, weight = FontWeight.Medium, color = colors.muted, maxLines = 1)
 	}
 }
 
@@ -690,7 +712,7 @@ private fun TextButtonLight(text: String, onClick: () -> Unit) {
 			.padding(horizontal = 9.dp, vertical = 5.dp),
 		contentAlignment = Alignment.Center
 	) {
-		TextLine(text, size = 10, weight = FontWeight.SemiBold, color = colors.accent, maxLines = 1)
+		TextLine(text, size = 11, weight = FontWeight.SemiBold, color = colors.accent, maxLines = 1)
 	}
 }
 
@@ -701,7 +723,7 @@ private fun Tag(text: String, color: Color) {
 			.background(color.copy(alpha = 0.14f))
 			.padding(horizontal = 9.dp, vertical = 3.dp)
 	) {
-		TextLine(text, size = 9, weight = FontWeight.SemiBold, color = color, maxLines = 1)
+		TextLine(text, size = 10, weight = FontWeight.SemiBold, color = color, maxLines = 1)
 	}
 }
 

@@ -99,7 +99,7 @@ fun KokaTitleBar(
 	val colors = LocalKokaColors.current
 
 	Row(
-		Modifier.fillMaxWidth().height(58.dp).padding(start = 16.dp, end = 8.dp),
+		Modifier.fillMaxWidth().height(62.dp).padding(start = 18.dp, end = 10.dp),
 		verticalAlignment = Alignment.CenterVertically
 	) {
 		// Слева — область перетаскивания окна. Кнопки справа лежат вне её,
@@ -112,23 +112,23 @@ fun KokaTitleBar(
 				.toggleMaximizeOnDoubleClick(windowState),
 			verticalAlignment = Alignment.CenterVertically
 		) {
-			LogoBadge(34.dp)
-			Spacer(Modifier.width(10.dp))
+			LogoBadge(38.dp)
+			Spacer(Modifier.width(11.dp))
 			Column(Modifier.weight(1f)) {
-				TextLine("KokaDrop", size = 15, weight = FontWeight.Bold)
-				TextLine("локальная передача", size = 10, color = colors.muted)
+				TextLine("KokaDrop", size = 16, weight = FontWeight.Bold)
+				TextLine("локальная сеть", size = 11, color = colors.muted, maxLines = 1)
 			}
 			StatusPill(peerCount)
-			Spacer(Modifier.width(10.dp))
+			Spacer(Modifier.width(12.dp))
 		}
 
-		WindowIconButton(symbol = if (dark) "◐" else "◑", dark = dark, onClick = onToggleTheme)
-		WindowIconButton(symbol = "⚙", dark = dark, onClick = onSettings)
-		Spacer(Modifier.width(2.dp))
-		Box(Modifier.width(1.dp).height(20.dp).background(colors.divider))
-		Spacer(Modifier.width(2.dp))
-		WindowIconButton(symbol = "—", dark = dark, onClick = { windowState.isMinimized = true })
-		WindowIconButton(symbol = "✕", dark = dark, danger = true, onClick = onClose)
+		WindowIconButton(icon = KokaIconType.Theme, dark = dark, onClick = onToggleTheme)
+		WindowIconButton(icon = KokaIconType.Settings, dark = dark, onClick = onSettings)
+		Spacer(Modifier.width(4.dp))
+		Box(Modifier.width(1.dp).height(22.dp).background(colors.divider))
+		Spacer(Modifier.width(4.dp))
+		WindowIconButton(icon = KokaIconType.Minimize, dark = dark, onClick = { windowState.isMinimized = true })
+		WindowIconButton(icon = KokaIconType.Close, dark = dark, danger = true, onClick = onClose)
 	}
 }
 
@@ -151,17 +151,17 @@ private fun StatusPill(peerCount: Int) {
 		Modifier
 			.clip(RoundedCornerShape(50))
 			.background(if (online) colors.success.copy(alpha = 0.14f) else colors.muted.copy(alpha = 0.12f))
-			.padding(horizontal = 10.dp, vertical = 5.dp),
+			.padding(horizontal = 11.dp, vertical = 6.dp),
 		verticalAlignment = Alignment.CenterVertically,
-		horizontalArrangement = Arrangement.spacedBy(6.dp)
+		horizontalArrangement = Arrangement.spacedBy(7.dp)
 	) {
 		Box(
-			Modifier.size(7.dp).clip(CircleShape)
+			Modifier.size(8.dp).clip(CircleShape)
 				.background(if (online) colors.success else colors.muted)
 		)
 		TextLine(
 			if (online) "$peerCount в сети" else "поиск…",
-			size = 10,
+			size = 11,
 			weight = FontWeight.Medium,
 			color = if (online) colors.success else colors.muted
 		)
@@ -169,7 +169,7 @@ private fun StatusPill(peerCount: Int) {
 }
 
 @Composable
-private fun WindowIconButton(symbol: String, dark: Boolean, danger: Boolean = false, onClick: () -> Unit) {
+private fun WindowIconButton(icon: KokaIconType, dark: Boolean, danger: Boolean = false, onClick: () -> Unit) {
 	val colors = LocalKokaColors.current
 	val interaction = remember { MutableInteractionSource() }
 	val hovered by interaction.collectIsHoveredAsState()
@@ -183,19 +183,23 @@ private fun WindowIconButton(symbol: String, dark: Boolean, danger: Boolean = fa
 		animationSpec = tween(140)
 	)
 	val contentColor by animateColorAsState(
-		if (hovered && danger) colors.danger else colors.muted,
+		when {
+			hovered && danger -> colors.danger
+			hovered -> colors.text
+			else -> colors.muted
+		},
 		animationSpec = tween(140)
 	)
 
 	Box(
 		Modifier
-			.size(30.dp)
-			.clip(RoundedCornerShape(9.dp))
+			.size(34.dp)
+			.clip(RoundedCornerShape(10.dp))
 			.background(background)
 			.hoverable(interaction)
 			.clickable(onClick = onClick),
 		contentAlignment = Alignment.Center
 	) {
-		TextLine(symbol, size = 13, color = contentColor, weight = FontWeight.Medium)
+		KokaIcon(type = icon, size = 18.dp, tint = contentColor)
 	}
 }

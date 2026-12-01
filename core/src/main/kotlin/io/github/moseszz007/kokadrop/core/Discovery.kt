@@ -59,7 +59,7 @@ class PeerDiscovery(
 		val discoverySocket = try {
 			MulticastSocket(KokaConfig.DISCOVERY_PORT).apply {
 				timeToLive = 1
-				loopbackMode = true
+				loopbackMode = false // не отключаем loopback: так два экземпляра на одном ПК видят друг друга
 				broadcast = true
 				soTimeout = 1000
 			}
