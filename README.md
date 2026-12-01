@@ -32,6 +32,8 @@ KokaDrop/
 
 ## Быстрый старт
 
+Готовый APK: [KokaDrop-0.1.0-debug.apk](https://github.com/moseszz007/KokaDrop/releases/download/v0.1.0/KokaDrop-0.1.0-debug.apk)
+
 ### Windows
 
 ```powershell
